@@ -1,0 +1,52 @@
+@startuml
+title UC-011 — Atualizar placar e verificar fim da partida
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam BoxPadding 10
+skinparam maxMessageSize 235
+skinparam sequence {
+  ParticipantBackgroundColor White
+  ParticipantBorderColor Black
+  LifeLineBorderColor Black
+  GroupBackgroundColor White
+  GroupBorderColor Black
+}
+skinparam NoteBackgroundColor White
+skinparam NoteBorderColor Black
+hide footbox
+autonumber
+participant "Serviço de jogo" as Jogo
+database "SQLite" as Banco
+
+[-> Jogo: Recebe o resultado da mão ou a corrida
+Jogo -> Banco: Busca o placar e confere se a mão já foi contada
+Banco --> Jogo: Placar e estado da mão
+alt Mão ainda não contada
+    alt Uma dupla venceu ou a outra correu
+        Jogo -> Jogo: Soma o último valor aceito à dupla vencedora
+    else Mão empatada
+        Jogo -> Jogo: Deixa o placar como está
+    end
+    Jogo -> Jogo: Fecha a mão
+    alt Uma dupla chegou a 12 pontos ou mais
+        Jogo -> Jogo: Fecha a partida e registra quem ganhou
+    else Partida continua
+        ref over Jogo, Banco : UC-009 — Distribuir cartas
+    end
+    [<-- Jogo: Devolve o novo estado para salvar
+else Mão já contada
+    [<-- Jogo: Mantém o placar
+end
+@enduml

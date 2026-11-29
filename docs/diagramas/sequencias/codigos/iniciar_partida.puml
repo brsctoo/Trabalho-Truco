@@ -1,0 +1,55 @@
+@startuml
+title UC-003 — Iniciar partida
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam BoxPadding 10
+skinparam maxMessageSize 235
+skinparam sequence {
+  ParticipantBackgroundColor White
+  ParticipantBorderColor Black
+  LifeLineBorderColor Black
+  GroupBackgroundColor White
+  GroupBorderColor Black
+}
+skinparam NoteBackgroundColor White
+skinparam NoteBorderColor Black
+hide footbox
+autonumber
+actor "Anfitrião" as Ator
+boundary "Interface web" as Tela
+participant "API REST" as API
+participant "Serviço de jogo" as Jogo
+database "SQLite" as Banco
+
+Ator -> Tela: Clica em Iniciar partida
+Tela -> API: iniciarPartida(salaId)
+API -> Jogo: Solicita o início da partida
+Jogo -> Banco: Busca a sala e os quatro assentos
+Banco --> Jogo: Estado da sala e jogadores
+alt Anfitrião, sala completa e ainda em espera
+    Jogo -> Jogo: Junta os assentos 1 e 3, e 2 e 4
+    Jogo -> Jogo: Zera o placar
+    ref over Jogo, Banco : UC-009 — Distribuir cartas
+    Jogo -> Banco: Salva a partida e a primeira mão
+    Banco --> Jogo: Partida salva
+    Jogo --> API: Cartas do anfitrião, vira, turno e placar
+    API --> Tela: Mesa inicial do anfitrião
+    Tela --> Ator: Abre a mesa e mostra quem começa
+else Sala incompleta, já iniciada ou pedido de outro jogador
+    Jogo --> API: Motivo da recusa
+    API --> Tela: Motivo da recusa
+    Tela --> Ator: Mostra por que a partida não pode começar
+end
+@enduml

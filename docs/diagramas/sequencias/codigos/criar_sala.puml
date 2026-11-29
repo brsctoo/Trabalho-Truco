@@ -1,0 +1,51 @@
+@startuml
+title UC-001 — Criar sala
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam BoxPadding 10
+skinparam maxMessageSize 235
+skinparam sequence {
+  ParticipantBackgroundColor White
+  ParticipantBorderColor Black
+  LifeLineBorderColor Black
+  GroupBackgroundColor White
+  GroupBorderColor Black
+}
+skinparam NoteBackgroundColor White
+skinparam NoteBorderColor Black
+hide footbox
+autonumber
+actor "Anfitrião" as Ator
+boundary "Interface web" as Tela
+participant "API REST" as API
+participant "Serviço de jogo" as Jogo
+database "SQLite" as Banco
+
+Ator -> Tela: Digita o apelido e cria a sala
+Tela -> API: criarSala(apelido)
+API -> Jogo: Solicita a criação da sala
+alt Apelido válido
+    Jogo -> Jogo: Gera o código e coloca o anfitrião no assento 1
+    Jogo -> Banco: Salva a sala e o acesso do anfitrião
+    Banco --> Jogo: Sala salva
+    Jogo --> API: Código, vagas e acesso
+    API --> Tela: Código, vagas e acesso
+    Tela --> Ator: Mostra o código para convidar os amigos
+else Apelido inválido
+    Jogo --> API: Apelido inválido
+    API --> Tela: Erro no apelido
+    Tela --> Ator: Pede para corrigir o apelido
+end
+@enduml

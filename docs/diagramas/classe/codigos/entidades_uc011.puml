@@ -1,0 +1,55 @@
+@startuml
+title UC-011 — Atualizar placar e verificar fim da partida | Entidades
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam class {
+  BorderColor Black
+  FontStyle bold
+  AttributeFontStyle plain
+  BackgroundColor White
+}
+skinparam ranksep 74
+left to right direction
+hide circle
+hide empty members
+skinparam nodesep 58
+class Partida {
+  estado: texto
+  turnoAtual: inteiro
+}
+class Dupla {
+  numero: inteiro
+  pontos: inteiro
+}
+class "Mão" as Mao {
+  numero: inteiro
+  valorAceito: inteiro
+  assentoAbertura: inteiro
+  estado: texto
+}
+class Pedido {
+  valorAnterior: inteiro
+  valorProposto: inteiro
+  estado: texto
+  resposta: texto [0..1]
+}
+Partida "1" -- "2" Dupla
+Partida "0..1" -- "0..1" Dupla : vencedora
+Partida "1" -- "1..*" Mao
+Mao "0..*" -- "0..1" Dupla : vence a mão
+Mao "1" -- "0..*" Pedido
+Pedido "0..*" -- "1" Dupla : autora
+Pedido "0..*" -- "1" Dupla : desafiada
+@enduml

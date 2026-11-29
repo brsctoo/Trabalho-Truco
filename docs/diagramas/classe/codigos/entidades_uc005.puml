@@ -1,0 +1,56 @@
+@startuml
+title UC-005 — Pedir truco | Entidades
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam class {
+  BorderColor Black
+  FontStyle bold
+  AttributeFontStyle plain
+  BackgroundColor White
+}
+skinparam ranksep 58
+hide circle
+hide empty members
+skinparam nodesep 58
+class Jogador {
+  apelido: texto
+  assento: inteiro
+}
+class Partida {
+  estado: texto
+  turnoAtual: inteiro
+}
+class Dupla {
+  numero: inteiro
+  pontos: inteiro
+}
+class "Mão" as Mao {
+  numero: inteiro
+  valorAceito: inteiro
+  estado: texto
+}
+class Pedido {
+  valorAnterior: inteiro
+  valorProposto: inteiro
+  estado: texto
+  resposta: texto [0..1]
+}
+Partida "1" -- "2" Dupla
+Dupla "0..1" -- "2" Jogador
+Partida "1" -- "1..*" Mao
+Mao "1" -- "0..*" Pedido
+Pedido "0..*" -- "1" Dupla : autora
+Pedido "0..*" -- "1" Dupla : desafiada
+@enduml

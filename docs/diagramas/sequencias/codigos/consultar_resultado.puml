@@ -1,0 +1,50 @@
+@startuml
+title UC-008 — Consultar resultado final
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam BoxPadding 10
+skinparam maxMessageSize 235
+skinparam sequence {
+  ParticipantBackgroundColor White
+  ParticipantBorderColor Black
+  LifeLineBorderColor Black
+  GroupBackgroundColor White
+  GroupBorderColor Black
+}
+skinparam NoteBackgroundColor White
+skinparam NoteBorderColor Black
+hide footbox
+autonumber
+actor "Jogador" as Ator
+boundary "Interface web" as Tela
+participant "API REST" as API
+participant "Serviço de jogo" as Jogo
+database "SQLite" as Banco
+
+Ator -> Tela: Abre o resultado
+Tela -> API: consultarResultado(partidaId)
+API -> Jogo: Pede o resultado para esse jogador
+Jogo -> Banco: Busca o assento e o resultado da partida
+Banco --> Jogo: Participantes, estado e placar registrado
+alt Jogador pertence à partida e ela acabou
+    Jogo --> API: Duplas, placar final e vencedora
+    API --> Tela: Resultado da partida
+    Tela --> Ator: Mostra o placar final e quem ganhou
+else Partida em andamento ou jogador sem acesso
+    Jogo --> API: Motivo da indisponibilidade
+    API --> Tela: Resultado indisponível
+    Tela --> Ator: Informa por que o resultado não está disponível
+end
+@enduml

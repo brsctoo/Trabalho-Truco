@@ -1,0 +1,73 @@
+@startuml
+title Truco Paulista — Casos de uso
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam nodesep 24
+skinparam ranksep 34
+skinparam roundcorner 12
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam packageBorderColor Black
+skinparam rectangleBorderColor Black
+
+actor "Anfitrião" as Anfitriao
+actor Jogador
+rectangle "Truco Paulista" {
+  package "Sala" as SalaArea #White {
+    usecase "UC-001\nCriar sala" as UC1
+    usecase "UC-002\nEntrar na sala" as UC2
+    usecase "UC-003\nIniciar partida" as UC3
+  }
+  package "Partida" as PartidaArea #White {
+    usecase "UC-007\nConsultar mesa\ne placar" as UC7
+    usecase "UC-004\nJogar carta" as UC4
+    usecase "UC-008\nConsultar\nresultado final" as UC8
+    usecase "UC-010\nResolver rodada\ne mão" as UC10
+    usecase "UC-011\nAtualizar placar\ne verificar fim da partida" as UC11
+    usecase "UC-009\nDistribuir cartas" as UC9
+  }
+  package "Truco" as TrucoArea #White {
+    usecase "UC-005\nPedir truco" as UC5
+    usecase "UC-006\nResponder ao pedido\nde truco" as UC6
+    usecase "UC-012\nAumentar o valor\nda mão" as UC12
+  }
+}
+
+Anfitriao -right-|> Jogador
+Anfitriao -down- UC1
+Anfitriao -down- UC3
+Jogador -down- UC2
+Jogador -down- UC4
+Jogador -down- UC5
+Jogador -down- UC6
+Jogador -down- UC7
+Jogador -down- UC8
+
+UC1 -[hidden]right- UC2
+UC2 -[hidden]right- UC3
+UC3 -[hidden]right- UC7
+UC8 -[hidden]right- UC5
+UC7 -[hidden]right- UC4
+UC4 -[hidden]right- UC8
+UC5 -[hidden]right- UC6
+UC3 .down.> UC9 : <<include>>
+UC10 .up.> UC4 : <<extend>>\n[rodada completa]
+UC11 .up.> UC10 : <<extend>>\n[mão encerrada]
+UC11 .up.> UC6 : <<extend>>\n[dupla corre]
+UC9 .right.> UC11 : <<extend>>\n[partida continua]
+UC12 .up.> UC6 : <<extend>>\n[aumentar em\n3, 6 ou 9]
+@enduml

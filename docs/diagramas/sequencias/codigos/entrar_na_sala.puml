@@ -1,0 +1,53 @@
+@startuml
+title UC-002 — Entrar na sala
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam BoxPadding 10
+skinparam maxMessageSize 235
+skinparam sequence {
+  ParticipantBackgroundColor White
+  ParticipantBorderColor Black
+  LifeLineBorderColor Black
+  GroupBackgroundColor White
+  GroupBorderColor Black
+}
+skinparam NoteBackgroundColor White
+skinparam NoteBorderColor Black
+hide footbox
+autonumber
+actor "Jogador" as Ator
+boundary "Interface web" as Tela
+participant "API REST" as API
+participant "Serviço de jogo" as Jogo
+database "SQLite" as Banco
+
+Ator -> Tela: Digita o código da sala e o apelido
+Tela -> API: entrarSala(codigo, apelido)
+API -> Jogo: Solicita a entrada na sala
+Jogo -> Banco: Busca a sala e quem já entrou
+Banco --> Jogo: Sala e assentos ocupados
+alt Sala em espera, com vaga e apelido disponível
+    Jogo -> Jogo: Coloca o jogador no próximo assento
+    Jogo -> Banco: Salva o jogador e seu acesso
+    Banco --> Jogo: Entrada registrada
+    Jogo --> API: Acesso e lista de jogadores
+    API --> Tela: Acesso e lista de jogadores
+    Tela --> Ator: Mostra quem já está na sala
+else Sala inexistente, cheia, já iniciada ou apelido repetido
+    Jogo --> API: Diz por que a entrada foi recusada
+    API --> Tela: Motivo da recusa
+    Tela --> Ator: Mostra por que não deu para entrar
+end
+@enduml

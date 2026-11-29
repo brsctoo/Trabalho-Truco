@@ -1,0 +1,49 @@
+@startuml
+title UC-009 — Distribuir cartas
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam BoxPadding 10
+skinparam maxMessageSize 235
+skinparam sequence {
+  ParticipantBackgroundColor White
+  ParticipantBorderColor Black
+  LifeLineBorderColor Black
+  GroupBackgroundColor White
+  GroupBorderColor Black
+}
+skinparam NoteBackgroundColor White
+skinparam NoteBorderColor Black
+hide footbox
+autonumber
+participant "Serviço de jogo" as Jogo
+database "SQLite" as Banco
+
+[-> Jogo: Prepara a próxima mão
+Jogo -> Banco: Busca o baralho e quem abriu a mão anterior
+Banco --> Jogo: Cartas e assento anterior, se houver
+Jogo -> Jogo: Embaralha as 40 cartas
+loop Para cada um dos quatro jogadores
+    Jogo -> Jogo: Separa três cartas sem repetir
+end
+Jogo -> Jogo: Revela uma das cartas restantes como vira
+Jogo -> Jogo: Começa a mão valendo 1
+alt Primeira mão
+    Jogo -> Jogo: Sorteia quem começa
+else Mão seguinte
+    Jogo -> Jogo: Passa a abertura ao próximo assento
+end
+Jogo -> Jogo: Abre a primeira rodada e marca o turno
+[<-- Jogo: Devolve a mão pronta para salvar
+@enduml

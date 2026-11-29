@@ -1,0 +1,54 @@
+@startuml
+title UC-005 — Pedir truco
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam BoxPadding 10
+skinparam maxMessageSize 235
+skinparam sequence {
+  ParticipantBackgroundColor White
+  ParticipantBorderColor Black
+  LifeLineBorderColor Black
+  GroupBackgroundColor White
+  GroupBorderColor Black
+}
+skinparam NoteBackgroundColor White
+skinparam NoteBorderColor Black
+hide footbox
+autonumber
+actor "Jogador" as Ator
+boundary "Interface web" as Tela
+participant "API REST" as API
+participant "Serviço de jogo" as Jogo
+database "SQLite" as Banco
+
+Ator -> Tela: Pede Truco
+Tela -> API: pedirTruco(partidaId)
+API -> Jogo: Envia o pedido do jogador
+Jogo -> Banco: Busca o turno, o valor da mão e os pedidos
+Banco --> Jogo: Turno e estado da negociação
+alt Jogador da vez, mão valendo 1 e sem pedido pendente
+    Jogo -> Jogo: Propõe 3 e mantém a mão valendo 1
+    Jogo -> Jogo: Pausa as jogadas até a outra dupla responder
+    Jogo -> Banco: Salva o pedido de Truco
+    Banco --> Jogo: Truco registrado
+    Jogo --> API: Pedido pendente e dupla que responde
+    API --> Tela: Truco aguardando a outra dupla
+    Tela --> Ator: Mostra quem precisa responder
+else Fora da vez, mão já aumentada ou pedido em aberto
+    Jogo --> API: Motivo da recusa
+    API --> Tela: Motivo da recusa
+    Tela --> Ator: Explica por que não dá para pedir Truco
+end
+@enduml

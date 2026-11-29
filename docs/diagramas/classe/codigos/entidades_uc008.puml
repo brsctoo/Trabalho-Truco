@@ -1,0 +1,50 @@
+@startuml
+title UC-008 — Consultar resultado final | Entidades
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam class {
+  BorderColor Black
+  FontStyle bold
+  AttributeFontStyle plain
+  BackgroundColor White
+}
+skinparam ranksep 74
+left to right direction
+hide circle
+hide empty members
+skinparam nodesep 58
+class Sala {
+  codigo: texto
+  estado: texto
+}
+class Jogador {
+  apelido: texto
+  assento: inteiro
+  anfitriao: booleano
+}
+class Partida {
+  estado: texto
+  turnoAtual: inteiro
+}
+class Dupla {
+  numero: inteiro
+  pontos: inteiro
+}
+Sala "1" -- "1..4" Jogador
+Sala "1" -- "0..1" Partida
+Partida "1" -- "2" Dupla
+Partida "0..1" -- "0..1" Dupla : vencedora
+Dupla "0..1" -- "2" Jogador
+@enduml

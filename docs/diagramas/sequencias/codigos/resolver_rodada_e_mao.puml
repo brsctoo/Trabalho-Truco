@@ -1,0 +1,48 @@
+@startuml
+title UC-010 — Resolver rodada e mão
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam BoxPadding 10
+skinparam maxMessageSize 235
+skinparam sequence {
+  ParticipantBackgroundColor White
+  ParticipantBorderColor Black
+  LifeLineBorderColor Black
+  GroupBackgroundColor White
+  GroupBorderColor Black
+}
+skinparam NoteBackgroundColor White
+skinparam NoteBorderColor Black
+hide footbox
+autonumber
+participant "Serviço de jogo" as Jogo
+database "SQLite" as Banco
+
+[-> Jogo: Recebe a quarta jogada
+Jogo -> Banco: Busca a vira e as rodadas anteriores
+Banco --> Jogo: Vira e resultados anteriores
+Jogo -> Jogo: Compara as quatro cartas pela força e pela vira
+Jogo -> Jogo: Marca a dupla vencedora da rodada ou o empate
+Jogo -> Jogo: Confere se a mão acabou pelos resultados das rodadas
+alt Mão encerrada
+    ref over Jogo, Banco : UC-011 — Atualizar placar
+else Mão continua
+    Jogo -> Jogo: Abre a nova rodada com quem venceu a anterior
+    note right of Jogo
+      Se a rodada empatou, começa quem já tinha aberto.
+    end note
+end
+[<-- Jogo: Devolve a mesa atualizada para salvar
+@enduml

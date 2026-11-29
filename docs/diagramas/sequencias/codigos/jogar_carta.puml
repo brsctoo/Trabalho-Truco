@@ -1,0 +1,60 @@
+@startuml
+title UC-004 — Jogar carta
+skinparam shadowing false
+skinparam monochrome true
+skinparam packageBackgroundColor White
+skinparam classBackgroundColor White
+skinparam actorBackgroundColor White
+skinparam actorBorderColor Black
+skinparam boundaryBackgroundColor White
+skinparam boundaryBorderColor Black
+skinparam databaseBackgroundColor White
+skinparam databaseBorderColor Black
+skinparam defaultFontName Arial
+skinparam defaultFontColor Black
+skinparam ArrowColor Black
+skinparam backgroundColor White
+skinparam BoxPadding 10
+skinparam maxMessageSize 235
+skinparam sequence {
+  ParticipantBackgroundColor White
+  ParticipantBorderColor Black
+  LifeLineBorderColor Black
+  GroupBackgroundColor White
+  GroupBorderColor Black
+}
+skinparam NoteBackgroundColor White
+skinparam NoteBorderColor Black
+hide footbox
+autonumber
+actor "Jogador" as Ator
+boundary "Interface web" as Tela
+participant "API REST" as API
+participant "Serviço de jogo" as Jogo
+database "SQLite" as Banco
+
+Ator -> Tela: Escolhe uma carta da própria mão
+Tela -> API: jogarCarta(partidaId, cartaId)
+API -> Jogo: Envia a carta e o jogador
+Jogo -> Banco: Busca a mão, o turno e o pedido pendente
+Banco --> Jogo: Estado da mesa para conferir a jogada
+Jogo -> Jogo: Confere se é a vez do jogador
+Jogo -> Jogo: Confere se a carta é dele e se a mesa aceita jogadas
+alt Jogador da vez pode usar a carta
+    Jogo -> Jogo: Coloca a carta na mesa
+    alt Rodada incompleta
+        Jogo -> Jogo: Passa a vez para o próximo assento
+    else Rodada completa
+        ref over Jogo, Banco : UC-010 — Resolver rodada e mão
+    end
+    Jogo -> Banco: Salva a carta jogada e as mudanças na mesa
+    Banco --> Jogo: Jogada salva
+    Jogo --> API: Mesa atualizada para quem jogou
+    API --> Tela: Cartas visíveis, turno e placar
+    Tela --> Ator: Mostra a carta na mesa e o placar
+else Fora da vez, carta indisponível ou truco em aberto
+    Jogo --> API: Motivo da recusa
+    API --> Tela: Motivo da recusa
+    Tela --> Ator: Explica por que a carta não pode ser jogada
+end
+@enduml
