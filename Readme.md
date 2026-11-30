@@ -35,68 +35,13 @@ Os mapas, os requisitos e os diagramas registram o projeto original da mesa **2x
 
 ## Como rodar
 
-Use **Git**, **PowerShell** e **Python 3.11 ou superior** com SQLite 3.35 ou superior. Execute os comandos na pasta da aplicação.
-
-### Terminal 1 — Banco e API
-
-```powershell
-git clone --branch develop https://github.com/brsctoo/Trabalho-Truco-App.git
-Set-Location Trabalho-Truco-App
-py -3 -m venv .venv
-$python = '.\.venv\Scripts\python.exe'
-& $python -m pip install -r requirements.txt
-& $python database/migrate.py .\truco.sqlite3
-$env:TRUCO_DB = Join-Path (Get-Location) 'truco.sqlite3'
-& $python -m uvicorn backend.api:app --host 127.0.0.1 --port 8000
-```
-
-Deixe a API rodando. O banco é o arquivo `truco.sqlite3` aberto pela própria aplicação. A documentação interativa da API fica em [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
-
-### Terminal 2 — Interface
-
-Abra outro PowerShell na pasta `Trabalho-Truco-App`.
-
-```powershell
-& .\.venv\Scripts\python.exe -m http.server 5173 --bind 127.0.0.1 --directory frontend
-```
-
-Abra [http://127.0.0.1:5173](http://127.0.0.1:5173). Na tela inicial, escolha **Duelo 1x1** ou **Duplas 2x2**, informe o apelido e crie a sala. Copie o convite e abra em uma aba nova para cada convidado, com apelidos diferentes. Quando todos os lugares estiverem ocupados, volte à aba do anfitrião e clique em **Iniciar partida**. Use Tab e Enter ou Espaço para jogar pelo teclado.
-
-Esses comandos usam endereços locais. Para testar no mesmo computador, use duas abas no 1x1 ou quatro no 2x2.
+Siga o [guia de execução do Trabalho-Truco-App](https://github.com/brsctoo/Trabalho-Truco-App/blob/main/README.md#como-rodar). Ele mostra como preparar o SQLite, iniciar a API e abrir a interface do jogo.
 
 ## Testes
 
-Na raiz da aplicação, com o ambiente virtual criado, rode primeiro as suítes de banco e backend:
+A branch `main` do aplicativo inclui as suítes de banco, backend e navegador. Use o mesmo clone da aplicação para seguir os guias de [banco e migrações](https://github.com/brsctoo/Trabalho-Truco-App/blob/main/database/README.md), [API e testes do backend](https://github.com/brsctoo/Trabalho-Truco-App/blob/main/backend/README.md) e [testes de navegador](https://github.com/brsctoo/Trabalho-Truco-App/blob/main/e2e/README.md).
 
-```powershell
-$python = '.\.venv\Scripts\python.exe'
-& $python -m pip install -r requirements-dev.txt
-& $python database/test_database.py -v
-& $python -m pytest -q -s tests
-```
-
-Se a pasta `e2e` ainda não estiver na `develop`, clone a branch `test/fluxos-do-jogo` em outra pasta para rodar a suíte integrada:
-
-```powershell
-git clone --branch test/fluxos-do-jogo https://github.com/brsctoo/Trabalho-Truco-App.git Trabalho-Truco-App-E2E
-Set-Location Trabalho-Truco-App-E2E
-py -3 -m venv .venv
-```
-
-Na cópia que contém e2e, rode:
-
-```powershell
-$python = '.\.venv\Scripts\python.exe'
-& $python -m pip install -r requirements-dev.txt 'playwright>=1.52,<2'
-& $python -m playwright install chromium
-& $python -m pytest -q e2e
-```
-
-Os testes de navegador sobem seus próprios servidores e usam dados descartáveis. A suíte do backend inclui a medição de latência do RNF-002 e a verificação do placar após reiniciar a API.
-
-Os UCs e RFs usam **CT-001 a CT-012** como referências aos cenários planejados dos fluxos de mesmo número. Na aplicação, as verificações ficaram agrupadas nas suítes de banco, backend e navegador.
-
-Guias da aplicação: [banco e migrações](https://github.com/brsctoo/Trabalho-Truco-App/blob/develop/database/README.md), [API e contrato](https://github.com/brsctoo/Trabalho-Truco-App/blob/develop/backend/README.md) e [validação integrada](https://github.com/brsctoo/Trabalho-Truco-App/blob/test/fluxos-do-jogo/e2e/README.md).
+Os UCs e RFs usam **CT-001 a CT-012** como referências aos cenários planejados dos fluxos de mesmo número.
 
 ## Diagramas
 
