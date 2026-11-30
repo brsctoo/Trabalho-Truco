@@ -64,3 +64,7 @@ Os UCs e RFs usam **CT-001 a CT-012** como referências aos cenários planejados
 | UC-012 — Aumentar o valor da mão | [PlantUML](docs/diagramas/classe/projeto/codigos/classe_uc012.puml) · [PNG](docs/diagramas/classe/projeto/pngs/classe_uc012.png) · [PDF](docs/diagramas/classe/projeto/pdfs/classe_uc012.pdf) | [PlantUML](docs/diagramas/sequencias/codigos/aumentar_valor_da_mao.puml) · [PNG](docs/diagramas/sequencias/pngs/aumentar_valor_da_mao.png) · [PDF](docs/diagramas/sequencias/pdfs/aumentar_valor_da_mao.pdf) |
 
 Os diagramas de sequência modelam os 12 casos de uso do projeto. Os UC-009 a UC-011 são acionados pelo sistema. O UC-012 detalha a contraproposta do UC-006.
+
+## Participantes
+**Bruno Rafael Comin Scheffel** - ra145098\
+**José Luís Peres de Sousa** - ra145095
