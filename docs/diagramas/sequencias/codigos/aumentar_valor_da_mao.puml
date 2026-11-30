@@ -1,62 +1,36 @@
 @startuml
-title UC-012 — Aumentar o valor da mão
-skinparam shadowing false
+title UC-012 — Aumentar o valor da mão | Projeto
+
+hide footbox
+autonumber
 skinparam monochrome true
-skinparam packageBackgroundColor White
-skinparam classBackgroundColor White
-skinparam actorBackgroundColor White
-skinparam actorBorderColor Black
-skinparam boundaryBackgroundColor White
-skinparam boundaryBorderColor Black
-skinparam databaseBackgroundColor White
-skinparam databaseBorderColor Black
-skinparam defaultFontName Arial
-skinparam defaultFontColor Black
-skinparam ArrowColor Black
+skinparam shadowing false
 skinparam backgroundColor White
-skinparam BoxPadding 10
-skinparam maxMessageSize 235
 skinparam sequence {
   ParticipantBackgroundColor White
   ParticipantBorderColor Black
-  LifeLineBorderColor Black
-  GroupBackgroundColor White
-  GroupBorderColor Black
+  ActivationBackgroundColor White
 }
-skinparam NoteBackgroundColor White
-skinparam NoteBorderColor Black
-hide footbox
-autonumber
-participant "Serviço de jogo" as Jogo
-database "SQLite" as Banco
 
-[-> Jogo: Recebe a opção de aumentar
-Jogo -> Banco: Busca o pedido e qual dupla deve responder
-Banco --> Jogo: Valor em disputa e dupla desafiada
-alt Dupla desafiada responde a um pedido em aberto
-    alt Truco pendente
-        Jogo -> Jogo: Aceita 3 e propõe Seis
-    else Seis pendente
-        Jogo -> Jogo: Aceita 6 e propõe Nove
-    else Nove pendente
-        Jogo -> Jogo: Aceita 9 e propõe Doze
-    else Doze pendente
-        [<-- Jogo: Em Doze, só pode aceitar ou correr
-    end
-    opt Houve contraproposta
-        Jogo -> Jogo: Fecha o pedido anterior
-        Jogo -> Jogo: Passa a resposta para a outra dupla
-        Jogo -> Jogo: Mantém as jogadas pausadas
-        note right of Jogo
-          Exemplo de quem responde em cada passo
-          Truco da A → B responde
-          Seis da B → A responde
-          Nove da A → B responde
-          Doze da B → A aceita ou corre
-        end note
-        [<-- Jogo: Devolve o novo pedido para salvar
-    end
-else Pedido fechado ou resposta da dupla errada
-    [<-- Jogo: Recusa o aumento e mantém a mesa
+participant "Fluxo chamador" as Origem
+participant "PedidoService" as Service <<service>>
+participant "PedidoRepository" as Repo <<repository>>
+
+Origem -> Service: aumentarPedido(pedido, jogador)
+activate Service
+Service -> Repo: Busca o pedido pendente e a dupla desafiada
+Repo --> Service: Proposta e duplas
+alt Dupla desafiada responde a Truco, Seis ou Nove
+  Service -> Service: Aceita o valor em disputa
+  Service -> Service: Escolhe o próximo valor da escala
+  note right of Service
+    Truco (3) → Seis → Nove → Doze
+  end note
+  Service -> Repo: Fecha o pedido e salva o valor aceito
+  Service -> Repo: Salva a contraproposta com as duplas trocadas
+  Service --> Origem: Outro pedido pendente, turno suspenso
+else Doze, pedido fechado ou respondente inválido
+  Service --> Origem: Aumento recusado
 end
+deactivate Service
 @enduml

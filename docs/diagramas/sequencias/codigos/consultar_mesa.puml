@@ -1,51 +1,43 @@
 @startuml
-title UC-007 — Consultar mesa e placar
-skinparam shadowing false
+title UC-007 — Consultar mesa e placar | Projeto
+
+hide footbox
+autonumber
 skinparam monochrome true
-skinparam packageBackgroundColor White
-skinparam classBackgroundColor White
-skinparam actorBackgroundColor White
-skinparam actorBorderColor Black
-skinparam boundaryBackgroundColor White
-skinparam boundaryBorderColor Black
-skinparam databaseBackgroundColor White
-skinparam databaseBorderColor Black
-skinparam defaultFontName Arial
-skinparam defaultFontColor Black
-skinparam ArrowColor Black
+skinparam shadowing false
 skinparam backgroundColor White
-skinparam BoxPadding 10
-skinparam maxMessageSize 235
 skinparam sequence {
   ParticipantBackgroundColor White
   ParticipantBorderColor Black
-  LifeLineBorderColor Black
-  GroupBackgroundColor White
-  GroupBorderColor Black
+  ActivationBackgroundColor White
 }
-skinparam NoteBackgroundColor White
-skinparam NoteBorderColor Black
-hide footbox
-autonumber
-actor "Jogador" as Ator
-boundary "Interface web" as Tela
-participant "API REST" as API
-participant "Serviço de jogo" as Jogo
-database "SQLite" as Banco
 
-Ator -> Tela: Abre ou atualiza a mesa
-Tela -> API: consultarMesa(partidaId)
-API -> Jogo: Pede a mesa para esse jogador
-Jogo -> Banco: Busca o assento e o estado da mesa
-Banco --> Jogo: Jogador, cartas, turno, pedido e placar
+actor "Jogador" as Ator
+boundary "Tela da mesa" as Tela
+participant "PartidaController" as Controller <<controller>>
+participant "PartidaService" as Service <<service>>
+participant "PartidaRepository" as Repo <<repository>>
+
+Ator -> Tela: Abre a mesa
+activate Tela
+Tela -> Controller: consultarMesa(partida)
+activate Controller
+Controller -> Service: consultarMesa(partida)
+activate Service
+Service -> Repo: Busca o vínculo do jogador
+Repo --> Service: Vínculo
 alt Jogador pertence à partida
-    Jogo -> Jogo: Separa as cartas do jogador e o que é público
-    Jogo --> API: Mão do jogador e dados públicos
-    API --> Tela: Mesa na visão do jogador
-    Tela --> Ator: Mostra cartas, turno, pedido e placar
-else Jogador não pertence à partida
-    Jogo --> API: Acesso à mesa negado
-    API --> Tela: Acesso negado
-    Tela --> Ator: Informa que a mesa é de outra partida
+  Service -> Repo: Busca a mesa e a mão do solicitante
+  Repo --> Service: Estado da mesa e cartas do jogador
+  Service --> Controller: Visão do jogador
+  Controller --> Tela: Mesa, turno, valor e placar
+  Tela --> Ator: Mostra a mesa atual
+else Jogador sem vínculo
+  Service --> Controller: Acesso negado
+  Controller --> Tela: Mesa indisponível
+  Tela --> Ator: Informa a recusa
 end
+deactivate Service
+deactivate Controller
+deactivate Tela
 @enduml

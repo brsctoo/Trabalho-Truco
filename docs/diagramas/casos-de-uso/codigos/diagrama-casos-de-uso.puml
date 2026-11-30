@@ -1,6 +1,7 @@
 @startuml
 title Truco Paulista — Casos de uso
 skinparam shadowing false
+skinparam linetype ortho
 skinparam monochrome true
 skinparam packageBackgroundColor White
 skinparam classBackgroundColor White
@@ -14,9 +15,9 @@ skinparam defaultFontName Arial
 skinparam defaultFontColor Black
 skinparam ArrowColor Black
 skinparam backgroundColor White
-skinparam nodesep 24
-skinparam ranksep 34
-skinparam roundcorner 12
+skinparam nodesep 66
+skinparam ranksep 58
+skinparam roundcorner 0
 skinparam usecase {
   BackgroundColor White
   BorderColor Black
@@ -65,9 +66,9 @@ UC7 -[hidden]right- UC4
 UC4 -[hidden]right- UC8
 UC5 -[hidden]right- UC6
 UC3 .down.> UC9 : <<include>>
-UC10 .up.> UC4 : <<extend>>\n[rodada completa]
-UC11 .up.> UC10 : <<extend>>\n[mão encerrada]
-UC11 .up.> UC6 : <<extend>>\n[dupla corre]
-UC9 .right.> UC11 : <<extend>>\n[partida continua]
-UC12 .up.> UC6 : <<extend>>\n[aumentar em\n3, 6 ou 9]
+UC10 .up.> UC4 : <<extend>>
+UC11 .up.> UC10 : <<extend>>
+UC11 .up.> UC6 : <<extend>>
+UC9 .right.> UC11 : <<extend>>
+UC12 .up.> UC6 : <<extend>>
 @enduml

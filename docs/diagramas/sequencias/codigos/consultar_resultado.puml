@@ -1,50 +1,41 @@
 @startuml
-title UC-008 — Consultar resultado final
-skinparam shadowing false
+title UC-008 — Consultar resultado final | Projeto
+
+hide footbox
+autonumber
 skinparam monochrome true
-skinparam packageBackgroundColor White
-skinparam classBackgroundColor White
-skinparam actorBackgroundColor White
-skinparam actorBorderColor Black
-skinparam boundaryBackgroundColor White
-skinparam boundaryBorderColor Black
-skinparam databaseBackgroundColor White
-skinparam databaseBorderColor Black
-skinparam defaultFontName Arial
-skinparam defaultFontColor Black
-skinparam ArrowColor Black
+skinparam shadowing false
 skinparam backgroundColor White
-skinparam BoxPadding 10
-skinparam maxMessageSize 235
 skinparam sequence {
   ParticipantBackgroundColor White
   ParticipantBorderColor Black
-  LifeLineBorderColor Black
-  GroupBackgroundColor White
-  GroupBorderColor Black
+  ActivationBackgroundColor White
 }
-skinparam NoteBackgroundColor White
-skinparam NoteBorderColor Black
-hide footbox
-autonumber
+
 actor "Jogador" as Ator
-boundary "Interface web" as Tela
-participant "API REST" as API
-participant "Serviço de jogo" as Jogo
-database "SQLite" as Banco
+boundary "Tela de resultado" as Tela
+participant "PartidaController" as Controller <<controller>>
+participant "PartidaService" as Service <<service>>
+participant "PartidaRepository" as Repo <<repository>>
 
 Ator -> Tela: Abre o resultado
-Tela -> API: consultarResultado(partidaId)
-API -> Jogo: Pede o resultado para esse jogador
-Jogo -> Banco: Busca o assento e o resultado da partida
-Banco --> Jogo: Participantes, estado e placar registrado
-alt Jogador pertence à partida e ela acabou
-    Jogo --> API: Duplas, placar final e vencedora
-    API --> Tela: Resultado da partida
-    Tela --> Ator: Mostra o placar final e quem ganhou
-else Partida em andamento ou jogador sem acesso
-    Jogo --> API: Motivo da indisponibilidade
-    API --> Tela: Resultado indisponível
-    Tela --> Ator: Informa por que o resultado não está disponível
+activate Tela
+Tela -> Controller: consultarResultado(partida)
+activate Controller
+Controller -> Service: consultarResultado(partida)
+activate Service
+Service -> Repo: Busca o vínculo e o resultado registrado
+Repo --> Service: Participantes, estado e placar
+alt Participante de partida encerrada
+  Service --> Controller: Placar e dupla vencedora
+  Controller --> Tela: Resultado final
+  Tela --> Ator: Mostra quem ganhou
+else Partida em andamento ou jogador sem vínculo
+  Service --> Controller: Consulta recusada
+  Controller --> Tela: Motivo da recusa
+  Tela --> Ator: Informa o motivo
 end
+deactivate Service
+deactivate Controller
+deactivate Tela
 @enduml

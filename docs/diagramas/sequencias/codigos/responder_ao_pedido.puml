@@ -1,60 +1,50 @@
 @startuml
-title UC-006 — Responder ao pedido de truco
-skinparam shadowing false
+title UC-006 — Responder ao pedido de truco | Projeto
+
+hide footbox
+autonumber
 skinparam monochrome true
-skinparam packageBackgroundColor White
-skinparam classBackgroundColor White
-skinparam actorBackgroundColor White
-skinparam actorBorderColor Black
-skinparam boundaryBackgroundColor White
-skinparam boundaryBorderColor Black
-skinparam databaseBackgroundColor White
-skinparam databaseBorderColor Black
-skinparam defaultFontName Arial
-skinparam defaultFontColor Black
-skinparam ArrowColor Black
+skinparam shadowing false
 skinparam backgroundColor White
-skinparam BoxPadding 10
-skinparam maxMessageSize 235
 skinparam sequence {
   ParticipantBackgroundColor White
   ParticipantBorderColor Black
-  LifeLineBorderColor Black
-  GroupBackgroundColor White
-  GroupBorderColor Black
+  ActivationBackgroundColor White
 }
-skinparam NoteBackgroundColor White
-skinparam NoteBorderColor Black
-hide footbox
-autonumber
-actor "Jogador da dupla desafiada" as Ator
-boundary "Interface web" as Tela
-participant "API REST" as API
-participant "Serviço de jogo" as Jogo
-database "SQLite" as Banco
 
-Ator -> Tela: Escolhe aceitar, correr ou aumentar
-Tela -> API: responderPedido(partidaId, pedidoId, resposta)
-API -> Jogo: Envia a resposta e quem respondeu
-Jogo -> Banco: Busca o pedido e a dupla que deve responder
-Banco --> Jogo: Valor proposto, valor aceito e estado do pedido
-alt Pedido em aberto e resposta permitida da dupla desafiada
-    alt Dupla aceita
-        Jogo -> Jogo: Aplica o valor proposto e retoma o turno
-    else Dupla corre
-        Jogo -> Jogo: Fecha o pedido e dá a mão à dupla que pediu
-        ref over Jogo, Banco : UC-011 — Atualizar placar
-    else Dupla pede Seis, Nove ou Doze
-        ref over Jogo, Banco : UC-012 — Aumentar o valor da mão
-    end
-    Jogo -> Banco: Salva a resposta e as mudanças na mesa
-    Banco --> Jogo: Resposta registrada
-    Jogo --> API: Placar, turno ou novo pedido pendente
-    API --> Tela: Mesa após a resposta
-    Tela --> Ator: Mostra o placar e o que acontece agora
-else Pedido fechado, dupla errada ou aumento em Doze
-    Jogo --> API: Motivo da recusa
-    API --> Tela: Motivo da recusa
-    Tela --> Ator: Explica por que a resposta foi recusada
+actor "Jogador desafiado" as Ator
+boundary "Tela da mesa" as Tela
+participant "PedidoController" as Controller <<controller>>
+participant "PedidoService" as Service <<service>>
+participant "PedidoRepository" as Repo <<repository>>
+
+Ator -> Tela: Escolhe como responder
+activate Tela
+Tela -> Controller: responderPedido(partida, pedido, resposta)
+activate Controller
+Controller -> Service: responderPedido(partida, pedido, resposta)
+activate Service
+Service -> Repo: Busca o pedido e a dupla desafiada
+Repo --> Service: Pedido e valor aceito
+alt Primeira resposta válida
+  alt Aceitar
+    Service -> Repo: Fecha o pedido e salva o valor proposto
+    Service -> Repo: Retoma o turno interrompido
+  else Correr
+    Service -> Repo: Fecha o pedido por corrida
+    ref over Service, Repo : UC-011 — Pontua a autora pelo valor aceito
+  else Aumentar antes de Doze
+    ref over Service, Repo : UC-012 — Aumentar o valor da mão
+  end
+  Service --> Controller: Mesa após a resposta
+  Controller --> Tela: Resultado da ação
+  Tela --> Ator: Mostra a mesa
+else Resposta inválida ou pedido resolvido
+  Service --> Controller: Resposta recusada
+  Controller --> Tela: Motivo da recusa
+  Tela --> Ator: Informa o motivo
 end
+deactivate Service
+deactivate Controller
+deactivate Tela
 @enduml

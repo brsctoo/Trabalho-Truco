@@ -1,0 +1,90 @@
+@startuml
+title UC-006 — Responder ao pedido de truco | Implementação
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam dpi 160
+skinparam padding 6
+skinparam defaultFontName Arial
+skinparam defaultFontColor #000000
+skinparam titleFontSize 20
+skinparam titleFontColor #000000
+skinparam ArrowColor #52687E
+skinparam ArrowFontColor #334D66
+skinparam ArrowFontSize 12
+skinparam nodesep 90
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontStyle bold
+  FontSize 15
+  AttributeFontColor #000000
+  AttributeFontSize 13
+}
+hide circle
+hide empty members
+
+class "backend/api.py" as API <<módulo>> {
+  +responder(id, pedidoId, dados, token, jogo)
+}
+
+class "Servico" as Servico {
+  banco: Banco
+  +responder(partida_id, token, versao, pedido_id, resposta)
+  -_responder(repo, partida, mao, jogadores, eu, duplas, pedido_id, resposta)
+  -_encerrar_mao(repo, partida, mao, jogadores, duplas, vencedora)
+}
+
+class "Banco" as Banco {
+  +transacao(escrita)
+}
+
+class "Repositorio" as Repositorio {
+  db: sqlite3.Connection
+  +pedido(partida_id, pedido_id)
+  +resolver_pedido(pedido_id, jogador_id, resposta)
+  +aceitar_valor(mao_id, valor)
+  +criar_pedido(mao_id, autora, desafiada, anterior, proposto)
+}
+
+class "backend/motor.py" as Motor <<módulo>> {
+  AUMENTOS
+}
+
+class "NovaResposta" as NovaResposta <<modelo JSON>> {
+  versao: int
+  resposta: Resposta
+}
+
+class "Mesa" as Mesa <<modelo JSON>> {
+  partida_id: int
+  codigo_sala: str
+  capacidade: Literal[2, 4]
+  estado: Literal['ativa', 'encerrada']
+  versao: int
+  eu: Jogador
+  participantes: list[Jogador]
+  turno: int | None
+  mao: Mao
+  mao_anterior: Mao | None
+  cartas: list[Carta | CartaFechada]
+  mao_escura: bool
+  pedido_pendente: Pedido | None
+  placar: list[Placar]
+  vencedora: int | None
+  acoes: Acoes
+}
+
+API .right.> Servico
+Servico .right.> Banco
+Banco .down.> Repositorio
+Servico .down.> Repositorio
+Servico .down.> Motor
+API .down.> NovaResposta
+API .down.> Mesa
+@enduml

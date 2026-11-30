@@ -1,55 +1,44 @@
 @startuml
-title UC-003 — Iniciar partida
-skinparam shadowing false
+title UC-003 — Iniciar partida | Projeto
+
+hide footbox
+autonumber
 skinparam monochrome true
-skinparam packageBackgroundColor White
-skinparam classBackgroundColor White
-skinparam actorBackgroundColor White
-skinparam actorBorderColor Black
-skinparam boundaryBackgroundColor White
-skinparam boundaryBorderColor Black
-skinparam databaseBackgroundColor White
-skinparam databaseBorderColor Black
-skinparam defaultFontName Arial
-skinparam defaultFontColor Black
-skinparam ArrowColor Black
+skinparam shadowing false
 skinparam backgroundColor White
-skinparam BoxPadding 10
-skinparam maxMessageSize 235
 skinparam sequence {
   ParticipantBackgroundColor White
   ParticipantBorderColor Black
-  LifeLineBorderColor Black
-  GroupBackgroundColor White
-  GroupBorderColor Black
+  ActivationBackgroundColor White
 }
-skinparam NoteBackgroundColor White
-skinparam NoteBorderColor Black
-hide footbox
-autonumber
-actor "Anfitrião" as Ator
-boundary "Interface web" as Tela
-participant "API REST" as API
-participant "Serviço de jogo" as Jogo
-database "SQLite" as Banco
 
-Ator -> Tela: Clica em Iniciar partida
-Tela -> API: iniciarPartida(salaId)
-API -> Jogo: Solicita o início da partida
-Jogo -> Banco: Busca a sala e os quatro assentos
-Banco --> Jogo: Estado da sala e jogadores
-alt Anfitrião, sala completa e ainda em espera
-    Jogo -> Jogo: Junta os assentos 1 e 3, e 2 e 4
-    Jogo -> Jogo: Zera o placar
-    ref over Jogo, Banco : UC-009 — Distribuir cartas
-    Jogo -> Banco: Salva a partida e a primeira mão
-    Banco --> Jogo: Partida salva
-    Jogo --> API: Cartas do anfitrião, vira, turno e placar
-    API --> Tela: Mesa inicial do anfitrião
-    Tela --> Ator: Abre a mesa e mostra quem começa
-else Sala incompleta, já iniciada ou pedido de outro jogador
-    Jogo --> API: Motivo da recusa
-    API --> Tela: Motivo da recusa
-    Tela --> Ator: Mostra por que a partida não pode começar
+actor "Anfitrião" as Ator
+boundary "Tela de espera" as Tela
+participant "PartidaController" as Controller <<controller>>
+participant "PartidaService" as Service <<service>>
+participant "PartidaRepository" as Repo <<repository>>
+
+Ator -> Tela: Pede para iniciar
+activate Tela
+Tela -> Controller: iniciarPartida(sala)
+activate Controller
+Controller -> Service: iniciarPartida(sala)
+activate Service
+Service -> Repo: Busca a sala e seus assentos
+Repo --> Service: Estado, anfitrião e ocupação
+alt Anfitrião, sala em espera e quatro assentos ocupados
+  Service -> Service: Forma as duplas 1/3 e 2/4
+  Service -> Repo: Cria a partida com placar zerado
+  ref over Service, Repo : UC-009 — Distribuir cartas
+  Service --> Controller: Visão inicial do anfitrião
+  Controller --> Tela: Vira, turno, placar e mão própria
+  Tela --> Ator: Abre a mesa
+else Sala incompleta, já iniciada ou solicitante sem permissão
+  Service --> Controller: Início recusado
+  Controller --> Tela: Motivo da recusa
+  Tela --> Ator: Mantém a sala disponível para consulta
 end
+deactivate Service
+deactivate Controller
+deactivate Tela
 @enduml

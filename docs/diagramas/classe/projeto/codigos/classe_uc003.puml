@@ -1,0 +1,91 @@
+@startuml
+title UC-003 — Iniciar partida
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam dpi 160
+skinparam padding 6
+skinparam defaultFontName Arial
+skinparam defaultFontColor #000000
+skinparam titleFontSize 20
+skinparam titleFontColor #000000
+skinparam ArrowColor #52687E
+skinparam ArrowFontColor #334D66
+skinparam ArrowFontSize 12
+skinparam nodesep 90
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontStyle bold
+  FontSize 15
+  AttributeFontColor #000000
+  AttributeFontSize 13
+}
+hide circle
+hide empty members
+
+class PartidaController {
+  +iniciarPartida(sala)
+}
+class PartidaService {
+  +iniciarPartida(sala)
+}
+class PartidaRepository
+
+class Sala {
+  codigo: texto
+  estado: texto
+}
+class Jogador {
+  apelido: texto
+  assento: inteiro
+  anfitriao: booleano
+}
+class Partida {
+  estado: texto
+  turnoAtual: inteiro
+}
+class Dupla {
+  numero: inteiro
+  pontos: inteiro
+}
+class "Mão" as Mao {
+  numero: inteiro
+  valorAceito: inteiro
+  assentoAbertura: inteiro
+  estado: texto
+}
+class "Distribuição" as Distribuicao {
+  estado: texto
+}
+class Carta {
+  valor: texto
+  naipe: texto
+}
+class Rodada {
+  numero: inteiro
+  estado: texto
+  assentoAbertura: inteiro
+}
+
+Sala "1" -right- "1..4" Jogador
+Sala "1" -down- "0..1" Partida
+Partida "1" -right- "2" Dupla
+Dupla "0..1" -up- "2" Jogador
+Partida "1" -down- "1..*" Mao
+Mao "0..*" -[norank]- "1" Carta
+Mao "1" -right- "12" Distribuicao
+Jogador "1" -[norank]- "0..*" Distribuicao
+Carta "1" -up- "0..*" Distribuicao
+Mao "1" -down- "0..3" Rodada
+
+PartidaController .right.> PartidaService
+PartidaService .right.> PartidaRepository
+PartidaRepository .down.> Partida
+PartidaRepository -[hidden]down- Sala
+@enduml

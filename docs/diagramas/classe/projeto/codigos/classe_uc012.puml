@@ -1,0 +1,72 @@
+@startuml
+title UC-012 — Aumentar o valor da mão
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam dpi 160
+skinparam padding 6
+skinparam defaultFontName Arial
+skinparam defaultFontColor #000000
+skinparam titleFontSize 20
+skinparam titleFontColor #000000
+skinparam ArrowColor #52687E
+skinparam ArrowFontColor #334D66
+skinparam ArrowFontSize 12
+skinparam nodesep 90
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontStyle bold
+  FontSize 15
+  AttributeFontColor #000000
+  AttributeFontSize 13
+}
+hide circle
+hide empty members
+
+class PedidoService {
+  +aumentarPedido(pedido, jogador)
+}
+class PedidoRepository
+
+class Partida {
+  estado: texto
+  turnoAtual: inteiro
+}
+class Dupla {
+  numero: inteiro
+  pontos: inteiro
+}
+class Jogador {
+  apelido: texto
+  assento: inteiro
+}
+class "Mão" as Mao {
+  numero: inteiro
+  valorAceito: inteiro
+  estado: texto
+}
+class Pedido {
+  valorAnterior: inteiro
+  valorProposto: inteiro
+  estado: texto
+  resposta: texto [0..1]
+}
+
+Partida "1" -right- "2" Dupla
+Dupla "0..1" -right- "2" Jogador
+Partida "1" -down- "1..*" Mao
+Mao "1" -down- "0..*" Pedido
+Pedido "0..*" -up- "1" Dupla
+Pedido "0..*" -up- "1" Dupla
+Pedido "0..*" -[norank]- "0..1" Jogador
+
+PedidoService .right.> PedidoRepository
+PedidoRepository .down.> Pedido
+PedidoRepository -[hidden]down- Partida
+@enduml

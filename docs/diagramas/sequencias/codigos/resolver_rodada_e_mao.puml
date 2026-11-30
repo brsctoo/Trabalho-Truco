@@ -1,48 +1,42 @@
 @startuml
-title UC-010 — Resolver rodada e mão
-skinparam shadowing false
+title UC-010 — Resolver rodada e mão | Projeto
+
+hide footbox
+autonumber
 skinparam monochrome true
-skinparam packageBackgroundColor White
-skinparam classBackgroundColor White
-skinparam actorBackgroundColor White
-skinparam actorBorderColor Black
-skinparam boundaryBackgroundColor White
-skinparam boundaryBorderColor Black
-skinparam databaseBackgroundColor White
-skinparam databaseBorderColor Black
-skinparam defaultFontName Arial
-skinparam defaultFontColor Black
-skinparam ArrowColor Black
+skinparam shadowing false
 skinparam backgroundColor White
-skinparam BoxPadding 10
-skinparam maxMessageSize 235
 skinparam sequence {
   ParticipantBackgroundColor White
   ParticipantBorderColor Black
-  LifeLineBorderColor Black
-  GroupBackgroundColor White
-  GroupBorderColor Black
+  ActivationBackgroundColor White
 }
-skinparam NoteBackgroundColor White
-skinparam NoteBorderColor Black
-hide footbox
-autonumber
-participant "Serviço de jogo" as Jogo
-database "SQLite" as Banco
 
-[-> Jogo: Recebe a quarta jogada
-Jogo -> Banco: Busca a vira e as rodadas anteriores
-Banco --> Jogo: Vira e resultados anteriores
-Jogo -> Jogo: Compara as quatro cartas pela força e pela vira
-Jogo -> Jogo: Marca a dupla vencedora da rodada ou o empate
-Jogo -> Jogo: Confere se a mão acabou pelos resultados das rodadas
-alt Mão encerrada
-    ref over Jogo, Banco : UC-011 — Atualizar placar
-else Mão continua
-    Jogo -> Jogo: Abre a nova rodada com quem venceu a anterior
-    note right of Jogo
-      Se a rodada empatou, começa quem já tinha aberto.
+participant "Fluxo chamador" as Origem
+participant "RodadaService" as Service <<service>>
+participant "RodadaRepository" as Repo <<repository>>
+
+Origem -> Service: resolverRodada(rodada)
+activate Service
+Service -> Repo: Busca a vira, as jogadas e as rodadas anteriores
+Repo --> Service: Estado da mão
+alt Rodada com quatro jogadas válidas
+  Service -> Service: Compara as cartas pela vira e pela força
+  Service -> Repo: Registra a dupla vencedora ou o empate
+  Service -> Service: Decide se a mão acabou
+  alt Mão encerrada
+    ref over Service, Repo : UC-011 — Atualizar placar
+  else Mão continua
+    Service -> Service: Define quem abre a próxima rodada
+    note right of Service
+      Abre quem jogou a carta vencedora.
+      No empate, mantém a abertura anterior.
     end note
+    Service -> Repo: Abre a próxima rodada e salva o turno
+  end
+  Service --> Origem: Estado atualizado
+else Rodada incompleta ou resolvida
+  Service --> Origem: Mesa mantida
 end
-[<-- Jogo: Devolve a mesa atualizada para salvar
+deactivate Service
 @enduml

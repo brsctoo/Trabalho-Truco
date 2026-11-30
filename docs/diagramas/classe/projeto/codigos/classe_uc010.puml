@@ -1,0 +1,87 @@
+@startuml
+title UC-010 — Resolver rodada e mão
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam dpi 160
+skinparam padding 6
+skinparam defaultFontName Arial
+skinparam defaultFontColor #000000
+skinparam titleFontSize 20
+skinparam titleFontColor #000000
+skinparam ArrowColor #52687E
+skinparam ArrowFontColor #334D66
+skinparam ArrowFontSize 12
+skinparam nodesep 90
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontStyle bold
+  FontSize 15
+  AttributeFontColor #000000
+  AttributeFontSize 13
+}
+hide circle
+hide empty members
+
+class RodadaService {
+  +resolverRodada(rodada)
+}
+class RodadaRepository
+
+class Partida {
+  estado: texto
+  turnoAtual: inteiro
+}
+class Dupla {
+  numero: inteiro
+  pontos: inteiro
+}
+class "Mão" as Mao {
+  numero: inteiro
+  valorAceito: inteiro
+  assentoAbertura: inteiro
+  estado: texto
+}
+class Rodada {
+  numero: inteiro
+  estado: texto
+  assentoAbertura: inteiro
+}
+class Jogada {
+  ordem: inteiro
+}
+class "Distribuição" as Distribuicao {
+  estado: texto
+}
+class Carta {
+  valor: texto
+  naipe: texto
+}
+class Jogador {
+  apelido: texto
+  assento: inteiro
+}
+
+Partida "1" -right- "2" Dupla
+Dupla "0..1" -left- "2" Jogador
+Partida "1" -down- "1..*" Mao
+Mao "0..*" -[norank]- "1" Carta
+Mao "1" -right- "12" Distribuicao
+Jogador "1" -down- "0..*" Distribuicao
+Carta "1" -up- "0..*" Distribuicao
+Mao "1" -down- "0..3" Rodada
+Mao "0..*" -[norank]- "0..1" Dupla
+Rodada "0..*" -[norank]- "0..1" Dupla
+Rodada "1" -right- "0..4" Jogada
+Distribuicao "1" -down- "0..1" Jogada
+
+RodadaService .right.> RodadaRepository
+RodadaRepository .down.> Rodada
+RodadaRepository -[hidden]down- Partida
+@enduml
