@@ -1,5 +1,7 @@
 # Mapa de dados
 
+## Entidades e responsabilidades
+
 | Entidade | Dados principais | Relação |
 |---|---|---|
 | Sala | Código, estado | Recebe de um a quatro jogadores e dá origem a até uma partida. |
@@ -13,4 +15,9 @@
 | Jogada | Ordem, jogador, carta jogada | Registra uma carta de uma distribuição em uma rodada. |
 | Pedido | Valor aceito antes do pedido, valor proposto, dupla autora, dupla desafiada, respondente, resposta e estado | Pertence a uma mão e informa qual dupla responde. |
 
-A vira e as cartas jogadas são públicas. As cartas ainda na mão só aparecem na visão de seu dono. O estado da mão distingue mão ativa, encerrada com vencedora e encerrada em empate. O estado da rodada distingue rodada aberta, vencida e empatada. O placar e a vencedora da partida encerrada ficam gravados para consulta posterior.
+## Relações e visibilidade
+
+- A sala reúne os jogadores. Quando a partida começa, cada jogador passa a integrar uma dupla.
+- A mão reúne a distribuição, a vira, as rodadas e os pedidos. Cada jogada usa uma carta da distribuição daquele jogador.
+- A vira e as cartas já jogadas são públicas. Só o dono vê as cartas que ainda tem na mão.
+- A partida encerrada conserva o placar final e a dupla vencedora para consulta posterior.

@@ -1,5 +1,7 @@
 # Regras de negócio — Truco Paulista
 
+Regras do projeto da mesa de quatro jogadores. O [README](../../Readme.md#projeto-e-aplicação) aponta as extensões do aplicativo.
+
 ## RN-001 — Sala e participantes
 
 A sala começa em espera. Aceita quatro jogadores, com apelidos distintos na sala. Só o anfitrião inicia a partida completa. As duplas são formadas pelos assentos 1 e 3, e 2 e 4.
@@ -34,7 +36,13 @@ Das comuns, a ordem da mais forte para a mais fraca é 3, 2, A, K, J, Q, 7, 6, 5
 
 ## RN-005 — Resultado da rodada e da mão
 
-A carta mais forte vence a rodada. Se as duas duplas tiverem cartas empatadas no maior valor, a rodada empata. Duas vitórias de uma dupla encerram a mão. Se a primeira empatar, vence a primeira dupla que ganhar uma rodada seguinte. Se uma dupla ganhar a primeira e a segunda empatar, a primeira vencedora leva a mão. Se cada dupla ganhar uma das duas primeiras e a terceira empatar, vence quem ganhou a primeira. Três empates encerram a mão sem pontos.
+A carta mais forte vence a rodada. Se as duas duplas empatarem na maior força, a rodada empata.
+
+- Duas vitórias da mesma dupla encerram a mão.
+- Se a primeira rodada empatar, vence a primeira dupla que ganhar uma das seguintes.
+- Quem ganha a primeira leva a mão se a segunda empatar.
+- Se cada dupla ganhar uma das duas primeiras e a terceira empatar, vence quem ganhou a primeira.
+- Três empates encerram a mão sem pontos.
 
 **Requisitos:** RF-004, RF-010.
 
@@ -42,7 +50,7 @@ A carta mais forte vence a rodada. Se as duas duplas tiverem cartas empatadas no
 
 ## RN-006 — Pedido de truco
 
-A mão começa valendo 1. O jogador da vez pode abrir a negociação pedindo Truco (3) antes de jogar, desde que a mão ainda valha 1 e não haja pedido pendente. Durante a negociação, a sequência de propostas é Truco (3) → Seis → Nove → Doze. Só a dupla desafiada pode propor o próximo valor, como resposta ao pedido pendente. Enquanto o pedido está pendente, as jogadas ficam suspensas. O aceite sem contraproposta encerra a negociação naquela mão.
+A mão começa valendo 1. O jogador da vez pode abrir a negociação pedindo Truco (3) antes de jogar, desde que a mão ainda valha 1 e não haja pedido pendente. Durante a negociação, a sequência de propostas é Truco (3) → Seis → Nove → Doze. A dupla desafiada pode propor o próximo valor ao responder. Enquanto houver pedido pendente, ninguém joga. Na regra planejada, aceitar sem contraproposta encerra a negociação da mão.
 
 **Requisitos:** RF-005, RF-006, RF-012.
 

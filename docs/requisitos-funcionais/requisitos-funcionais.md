@@ -1,5 +1,7 @@
 # Requisitos funcionais — Truco Paulista
 
+Estes requisitos registram o escopo planejado. O [README](../../Readme.md#projeto-e-aplicação) reúne as diferenças encontradas na aplicação.
+
 ## RF-001 — Criar sala
 
 **Descrição:** Sistema cria uma sala com código e coloca o anfitrião no primeiro assento. Sistema mostra o código e as vagas.
@@ -8,14 +10,14 @@
 
 **Pré-condições:** O usuário informa um apelido válido.
 
-**Saída:** criarSala(apelido).
+**Entrada:** Apelido do anfitrião.
+
+**Saída:** Código, vagas e acesso do anfitrião.
 
 **Critérios de aceite:**
 
 - Sala em espera com um participante.
 - Apelido inválido: informar o erro e manter o formulário.
-
-**Status:** Planejado.
 
 **Referências:** UC-001, RN-001, CT-001.
 
@@ -29,14 +31,14 @@
 
 **Pré-condições:** O jogador possui o código da sala e um apelido.
 
-**Saída:** entrarSala(codigo, apelido).
+**Entrada:** Código da sala e apelido.
+
+**Saída:** Assento, acesso e participantes.
 
 **Critérios de aceite:**
 
 - Jogador associado a um assento.
 - Sala inexistente, cheia ou já iniciada, ou apelido repetido: informar o motivo.
-
-**Status:** Planejado.
 
 **Referências:** UC-002, RN-001, CT-002.
 
@@ -50,16 +52,16 @@
 
 **Pré-condições:** A sala está em espera e tem quatro jogadores.
 
-**Saída:** iniciarPartida(salaId).
+**Entrada:** Sala e acesso do anfitrião.
+
+**Saída:** Partida iniciada, vira, turno e mão própria.
 
 **Critérios de aceite:**
 
 - Partida ativa com primeira mão pronta.
 - Sala incompleta ou solicitante sem permissão: a sala continua em espera.
 
-**Status:** Planejado.
-
-**Referências:** UC-003, RN-001, RN-002, RNF-001, fluxos relacionados UC-009, CT-003.
+**Referências:** UC-003, RN-001, RN-002, RNF-001, UC-009, CT-003.
 
 ---
 
@@ -71,16 +73,16 @@
 
 **Pré-condições:** A partida está ativa, é a vez do jogador e o jogo espera uma carta.
 
-**Saída:** jogarCarta(partidaId, cartaId).
+**Entrada:** Partida, carta e identidade do jogador.
+
+**Saída:** Jogada registrada e visão atualizada da mesa.
 
 **Critérios de aceite:**
 
 - Jogada registrada e mesa atualizada.
 - Carta fora da mão, jogada fora do turno ou pedido pendente: rejeitar sem mudar o estado.
 
-**Status:** Planejado.
-
-**Referências:** UC-004, RN-003, RN-004, RN-005, RN-008, RNF-001, RNF-002, RNF-003, RNF-004, RNF-005, fluxos relacionados UC-010, CT-004.
+**Referências:** UC-004, RN-003, RN-004, RN-005, RN-008, RNF-001, RNF-002, RNF-003, RNF-004, RNF-005, UC-010, CT-004.
 
 ---
 
@@ -92,16 +94,16 @@
 
 **Pré-condições:** É a vez do jogador, a mão vale 1 e não há pedido pendente.
 
-**Saída:** pedirTruco(partidaId).
+**Entrada:** Partida e identidade de quem pede.
+
+**Saída:** Pedido de 3 pendente e dupla desafiada.
 
 **Critérios de aceite:**
 
 - Partida aguarda resposta da dupla adversária.
 - Pedido fora do turno, após um Truco aceito ou com pedido pendente: rejeitar sem alterar a mão.
 
-**Status:** Planejado.
-
-**Referências:** UC-005, RN-006, RNF-004, fluxos relacionados UC-006, CT-005.
+**Referências:** UC-005, RN-006, RNF-004, UC-006, CT-005.
 
 ---
 
@@ -113,16 +115,16 @@
 
 **Pré-condições:** Há um pedido pendente dirigido à sua dupla.
 
-**Saída:** responderPedido(partidaId, pedidoId, resposta).
+**Entrada:** Partida, pedido, resposta e identidade do jogador.
+
+**Saída:** Mesa após a resposta.
 
 **Critérios de aceite:**
 
 - Pedido resolvido ou novo aumento pendente.
 - Resposta de outra dupla, pedido encerrado ou aumento acima do limite: rejeitar a ação.
 
-**Status:** Planejado.
-
-**Referências:** UC-006, RN-006, RN-007, RN-008, RNF-002, RNF-003, RNF-004, RNF-005, fluxos relacionados UC-011, UC-012, CT-006.
+**Referências:** UC-006, RN-006, RN-007, RN-008, RNF-002, RNF-003, RNF-004, RNF-005, UC-011, UC-012, CT-006.
 
 ---
 
@@ -134,14 +136,14 @@
 
 **Pré-condições:** Jogador está vinculado à partida.
 
-**Saída:** consultarMesa(partidaId).
+**Entrada:** Partida e identidade do jogador.
+
+**Saída:** Mão própria e dados públicos da mesa.
 
 **Critérios de aceite:**
 
 - Visão atual exibida.
 - Jogador sem vínculo: negar acesso à mesa.
-
-**Status:** Planejado.
 
 **Referências:** UC-007, RN-003, RNF-001, RNF-004, CT-007.
 
@@ -155,22 +157,22 @@
 
 **Pré-condições:** O jogador pertence à partida encerrada.
 
-**Saída:** consultarResultado(partidaId).
+**Entrada:** Partida e identidade do jogador.
+
+**Saída:** Duplas, placar e vencedora.
 
 **Critérios de aceite:**
 
 - Resultado apresentado.
 - Partida em andamento ou sem vínculo: informar indisponibilidade.
 
-**Status:** Planejado.
-
-**Referências:** UC-008, RN-008, RNF-006, fluxos relacionados UC-011, CT-008.
+**Referências:** UC-008, RN-008, RNF-006, UC-011, CT-008.
 
 ---
 
 ## RF-009 — Distribuir cartas
 
-**Descrição:** Distribuir cartas conforme RN-002.
+**Descrição:** Preparar a primeira mão ou a seguinte segundo a RN-002.
 
 **Acionamento:** Fluxo interno acionado automaticamente pelo sistema.
 
@@ -184,15 +186,13 @@
 - Abrir a primeira rodada e registrar seu turno inicial. Somente o titular do assento recebe a visão das próprias cartas.
 - Se a partida estiver encerrada, nenhuma mão é criada.
 
-**Status:** Planejado.
-
-**Referências:** UC-009, RN-002, RNF-001, RNF-003, fluxos relacionados UC-003, UC-011, CT-009.
+**Referências:** UC-009, RN-002, RNF-001, RNF-003, UC-003, UC-011, CT-009.
 
 ---
 
 ## RF-010 — Resolver rodada e mão
 
-**Descrição:** Resolver rodada e mão conforme RN-003, RN-004, RN-005.
+**Descrição:** Apurar a rodada completa e decidir se a mão terminou, de acordo com RN-003, RN-004 e RN-005.
 
 **Acionamento:** Fluxo interno acionado automaticamente pelo sistema.
 
@@ -206,15 +206,13 @@
 - Se a mão terminar, registrar sua vencedora ou o empate e acionar o UC-011.
 - Uma rodada incompleta fica aberta. A tentativa de reaplicar uma resolução concluída não altera o estado.
 
-**Status:** Planejado.
-
-**Referências:** UC-010, RN-003, RN-004, RN-005, RNF-003, fluxos relacionados UC-004, UC-011, CT-010.
+**Referências:** UC-010, RN-003, RN-004, RN-005, RNF-003, UC-004, UC-011, CT-010.
 
 ---
 
 ## RF-011 — Atualizar placar e verificar fim da partida
 
-**Descrição:** Atualizar placar e verificar fim da partida conforme RN-008, RN-007.
+**Descrição:** Contabilizar a mão uma única vez e verificar se a vencedora atingiu a meta (RN-007 e RN-008).
 
 **Acionamento:** Fluxo interno acionado automaticamente pelo sistema.
 
@@ -227,15 +225,13 @@
 - Se a partida continuar, acionar o UC-009.
 - Se a mão já estiver encerrada, não contabilizar novamente.
 
-**Status:** Planejado.
-
-**Referências:** UC-011, RN-008, RN-007, RNF-003, RNF-006, fluxos relacionados UC-006, UC-008, UC-009, UC-010, CT-011.
+**Referências:** UC-011, RN-008, RN-007, RNF-003, RNF-006, UC-006, UC-008, UC-009, UC-010, CT-011.
 
 ---
 
 ## RF-012 — Aumentar o valor da mão
 
-**Descrição:** Aumentar o valor da mão conforme RN-006, RN-007.
+**Descrição:** Registrar uma contraproposta de Seis, Nove ou Doze (RN-006 e RN-007).
 
 **Acionamento:** Jogador da dupla desafiada, por meio do UC-006.
 
@@ -249,6 +245,4 @@
 - Manter o turno suspenso até uma resposta ao novo pedido.
 - Em Doze só cabe aceitar ou correr. Rejeitar aumento fora da escala, de outra dupla ou sobre pedido já respondido.
 
-**Status:** Planejado.
-
-**Referências:** UC-012, RN-006, RN-007, RNF-002, RNF-003, RNF-004, fluxos relacionados UC-006, CT-012.
+**Referências:** UC-012, RN-006, RN-007, RNF-002, RNF-003, RNF-004, UC-006, CT-012.
